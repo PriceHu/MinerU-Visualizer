@@ -32,9 +32,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
 
   const getPageInfo = (pageIndex: number): PageInfo | undefined => {
     if (!parsingResult) return undefined;
-    // PDF pages are 1-based, JSON page_idx is typically 0-based.
-    // We need to match them.
-    return parsingResult.pdf_info.find(p => p.page_idx === pageIndex);
+    return parsingResult.pages.find(page => page.page_idx === pageIndex);
   };
 
   return (
@@ -47,7 +45,9 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
           </span>
           {parsingResult && (
              <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full font-medium">
-               JSON Linked
+               {parsingResult.format === 'content-list-v1'
+                 ? 'Content List v1'
+                 : 'Structured Content v4'}
              </span>
           )}
         </div>

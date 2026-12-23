@@ -1,5 +1,3 @@
-import { BlockType } from '../types';
-
 interface TypeStyle {
   border: string;
   bg: string;
@@ -26,6 +24,12 @@ export const BLOCK_STYLES: Record<string, TypeStyle> = {
     text: 'text-orange-700',
     label: 'List'
   },
+  index: {
+    border: 'border-orange-500',
+    bg: 'bg-orange-500/10',
+    text: 'text-orange-700',
+    label: 'Index'
+  },
   table: {
     border: 'border-green-500',
     bg: 'bg-green-500/10',
@@ -37,6 +41,24 @@ export const BLOCK_STYLES: Record<string, TypeStyle> = {
     bg: 'bg-purple-500/10',
     text: 'text-purple-700',
     label: 'Image'
+  },
+  chart: {
+    border: 'border-cyan-500',
+    bg: 'bg-cyan-500/10',
+    text: 'text-cyan-700',
+    label: 'Chart'
+  },
+  code: {
+    border: 'border-violet-500',
+    bg: 'bg-violet-500/10',
+    text: 'text-violet-700',
+    label: 'Code'
+  },
+  algorithm: {
+    border: 'border-violet-500',
+    bg: 'bg-violet-500/10',
+    text: 'text-violet-700',
+    label: 'Algorithm'
   },
   header: {
     border: 'border-gray-400',
@@ -56,6 +78,24 @@ export const BLOCK_STYLES: Record<string, TypeStyle> = {
     text: 'text-pink-700',
     label: 'Page Num'
   },
+  aside_text: {
+    border: 'border-amber-500',
+    bg: 'bg-amber-500/10',
+    text: 'text-amber-700',
+    label: 'Aside'
+  },
+  page_footnote: {
+    border: 'border-amber-500',
+    bg: 'bg-amber-500/10',
+    text: 'text-amber-700',
+    label: 'Footnote'
+  },
+  footnote: {
+    border: 'border-amber-500',
+    bg: 'bg-amber-500/10',
+    text: 'text-amber-700',
+    label: 'Footnote'
+  },
   equation: {
     border: 'border-teal-500',
     bg: 'bg-teal-500/10',
@@ -68,18 +108,40 @@ export const BLOCK_STYLES: Record<string, TypeStyle> = {
     text: 'text-indigo-700',
     label: 'Caption'
   },
-  unknown: {
+  other: {
     border: 'border-yellow-500',
     bg: 'bg-yellow-500/10',
     text: 'text-yellow-700',
-    label: 'Unknown'
+    label: 'Other'
   }
+};
+
+const TYPE_TO_LAYER: Record<string, string> = {
+  doc_title: 'title',
+  paragraph_title: 'title',
+  equation_interline: 'equation',
+  interline_equation: 'equation',
+  page_header: 'header',
+  page_footer: 'footer',
+  page_aside_text: 'aside_text',
+  ref_text: 'text',
+  index: 'list',
+  unknown: 'other',
+};
+
+export const getLayerType = (type: string): string => {
+  const normalizedType = type.toLowerCase();
+  if (normalizedType.startsWith('table')) return 'table';
+  if (normalizedType.startsWith('image')) return 'image';
+  if (normalizedType.startsWith('chart')) return 'chart';
+  if (normalizedType.includes('caption')) return 'caption';
+
+  const layer = TYPE_TO_LAYER[normalizedType] ?? normalizedType;
+  return BLOCK_STYLES[layer] ? layer : 'other';
 };
 
 export const getBlockStyle = (type: string): TypeStyle => {
   const normalizedType = type.toLowerCase();
-
-  // Handle Table sub-types
   if (normalizedType.startsWith('table')) {
     const base = BLOCK_STYLES.table;
     let label = 'Table';
@@ -90,7 +152,6 @@ export const getBlockStyle = (type: string): TypeStyle => {
     return { ...base, label };
   }
 
-  // Handle Image sub-types
   if (normalizedType.startsWith('image')) {
     const base = BLOCK_STYLES.image;
     let label = 'Image';
@@ -101,11 +162,5 @@ export const getBlockStyle = (type: string): TypeStyle => {
     return { ...base, label };
   }
 
-  // Map parsing types to our style keys if needed
-  if (normalizedType.includes('header')) return BLOCK_STYLES.header;
-  if (normalizedType.includes('footer')) return BLOCK_STYLES.footer;
-  if (normalizedType.includes('caption')) return BLOCK_STYLES.caption;
-  if (normalizedType.includes('page_number')) return BLOCK_STYLES.page_number;
-  
-  return BLOCK_STYLES[normalizedType] || BLOCK_STYLES.unknown;
+  return BLOCK_STYLES[getLayerType(normalizedType)];
 };

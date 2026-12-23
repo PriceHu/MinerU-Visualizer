@@ -2,7 +2,7 @@
 
 > **Note:** This project was created using Google AI Studio with the Gemini 3 Pro model.
 
-MinerU Visualizer is a web-based tool designed to visualize layout analysis results on PDF documents. It allows users to overlay bounding boxes from a JSON parser output (specifically formatted for MinerU/Magic-PDF) onto the original PDF document to inspect detection accuracy and structure.
+MinerU Visualizer is a web-based tool designed to visualize layout analysis results on PDF documents. It allows users to overlay bounding boxes from a JSON parser output (specifically formatted for MinerU) onto the original PDF document to inspect detection accuracy and structure.
 
 ## Features
 
@@ -17,33 +17,59 @@ MinerU Visualizer is a web-based tool designed to visualize layout analysis resu
 1. Open the application in your browser.
 2. **Upload PDF**: Click on the first upload box to select your source PDF document.
 3. **Upload JSON**: Click on the second upload box to select the parsing result JSON file.
-   - The tool supports the standard `pdf_info` JSON format produced by layout analysis tools.
+   - The tool supports legacy MinerU `content_list.json` v1 and MinerU 4 `structured_content.json`.
 4. The PDF will render in the main view with overlays.
 5. Use the sidebar to toggle layers or inspect specific blocks.
 
 ## JSON Format
 
-The tool expects a JSON structure similar to:
+The visualizer requires the original PDF and one of these JSON formats.
+
+### Legacy Content List v1
+
+This is a flat array of content blocks. Each block has a zero-based `page_idx`;
+v1 bboxes use the 0–1000 coordinate range.
+
+```json
+[
+  {
+    "type": "text",
+    "text": "Example paragraph",
+    "bbox": [50, 100, 500, 120],
+    "page_idx": 0
+  }
+]
+```
+
+### MinerU 4 Structured Content
+
+MinerU 4 `structured_content.json` groups blocks by page. Bboxes are normalized
+to the 0–1 range and may be null when geometry is unavailable. PDF page
+dimensions are available in `extensions.docvortex_layout`.
+Caption and footnote entries with their own bboxes are displayed as separate
+overlays in addition to their parent visual block.
 
 ```json
 {
-  "pdf_info": [
+  "pages": [
     {
       "page_idx": 0,
-      "page_size": [595, 842],
-      "para_blocks": [
+      "blocks": [
         {
           "type": "text",
-          "bbox": [50, 100, 500, 120],
-          "lines": [...]
-        },
-        ...
+          "content": "Example paragraph",
+          "bbox": [0.05, 0.1, 0.5, 0.2]
+        }
       ]
-    },
-    ...
-  ]
+    }
+  ],
+  "metadata": {},
+  "extensions": {}
 }
 ```
+
+Other MinerU JSON formats, including `pdf_info`, `middle_json.json`, Content List
+v2, and model output, are not supported.
 
 ## Technologies
 

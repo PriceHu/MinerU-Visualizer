@@ -1,9 +1,9 @@
 import React from 'react';
-import { Block } from '../types';
+import { BBox, Block } from '../types';
 import { getBlockStyle } from '../utils/colors';
 
 interface OverlayBoxProps {
-  block: Block;
+  block: Block & { bbox: BBox };
   scale: number;
   isSelected?: boolean;
   onSelect?: (block: Block) => void;

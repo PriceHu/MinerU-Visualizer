@@ -1,48 +1,25 @@
+export type BBox = [number, number, number, number];
 
-export interface Span {
-  bbox: [number, number, number, number];
-  type: string;
-  content: string;
-}
-
-export interface Line {
-  bbox: [number, number, number, number];
-  spans: Span[];
-}
+export type MinerUFormat = 'content-list-v1' | 'structured-content-v4';
 
 export interface Block {
-  bbox: [number, number, number, number]; // [x_min, y_min, x_max, y_max]
+  bbox: BBox | null;
   type: string;
-  lines?: Line[];
-  index?: number;
-  blocks?: Block[]; // For nested lists or tables
-  bbox_type?: 'absolute' | 'relative'; // Support for normalized coordinates
-  // Allow for other parsing properties
-  [key: string]: any;
+  page_idx: number;
+  source_type?: string;
+  [key: string]: unknown;
 }
 
 export interface PageInfo {
-  page_size: [number, number]; // [width, height]
   page_idx: number;
-  para_blocks: Block[];
-  discarded_blocks?: Block[];
+  blocks: Block[];
+  [key: string]: unknown;
 }
 
 export interface PDFParsingResult {
-  pdf_info: PageInfo[];
-  _backend?: string;
-  _version_name?: string;
+  format: MinerUFormat;
+  pages: PageInfo[];
+  metadata?: Record<string, unknown>;
+  extensions?: Record<string, unknown>;
+  is_full_document?: boolean;
 }
-
-export type BlockType = 
-  | 'title' 
-  | 'text' 
-  | 'list' 
-  | 'table' 
-  | 'image' 
-  | 'header' 
-  | 'footer' 
-  | 'page_number' 
-  | 'equation' 
-  | 'caption'
-  | 'unknown';
