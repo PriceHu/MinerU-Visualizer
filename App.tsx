@@ -231,7 +231,7 @@ export default function App() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 relative flex flex-col">
+      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         {pdfUrl ? (
           <PDFViewer 
             pdfUrl={pdfUrl}

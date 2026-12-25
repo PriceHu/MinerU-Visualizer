@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --experimental-strip-types --test utils/mineruJson.test.ts",
+    "test": "node --experimental-strip-types --test utils/mineruJson.test.ts utils/pdfZoom.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {
