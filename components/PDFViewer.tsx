@@ -11,6 +11,13 @@ pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const VIEWER_CONTENT_PADDING = 32;
 
+let sharedPdfOptions: { worker: InstanceType<typeof pdfjs.PDFWorker> } | undefined;
+
+function getSharedPdfOptions() {
+  sharedPdfOptions ??= { worker: new pdfjs.PDFWorker() };
+  return sharedPdfOptions;
+}
+
 interface PDFViewerProps {
   pdfUrl: string;
   parsingResult: PDFParsingResult | null;
@@ -26,6 +33,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
   selectedBlock,
   visibleTypes 
 }) => {
+  const pdfOptions = getSharedPdfOptions();
   const [numPages, setNumPages] = useState<number>(0);
   const [scale, setScale] = useState<number>(1.2);
   const [pageSize, setPageSize] = useState<{ width: number; height: number } | null>(null);
@@ -134,6 +142,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
         <div className="flex min-h-full w-max min-w-full justify-center p-8">
           <Document
             file={pdfUrl}
+            options={pdfOptions}
             onLoadSuccess={onDocumentLoadSuccess}
             className="flex flex-col items-center gap-8"
             loading={
